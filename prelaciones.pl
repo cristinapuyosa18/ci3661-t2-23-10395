@@ -26,14 +26,29 @@ prela(ci2613, ci3825).
 prela(ci3725, ci4721).
 
 % ------------------------------------------------- tus predicados
+% prelacion_total(?A, ?B)
+% Es verdadero si la materia A prela directa o indirectamente a la materia B.
 prelacion_total(A, B) :- prela(A, B).
 prelacion_total(A, B) :- prela(A, C), prelacion_total(C, B).
 
+% cadena(?A, ?B, ?Camino)
+% Es verdadero si Camino es una lista de materias que comienza en A, termina en B,
+% y cada elemento prela directamente al siguiente.
 cadena(A, B, Camino) :- prela(A, B), Camino = [A, B].
 cadena(A, B, Camino) :- prela(A, C), cadena(C, B, Resto), Camino = [A|Resto].
 
+% no_miembro(+X, +Lista)
+% Es verdadero si el átomo X no es idéntico a ningún elemento de la lista L.
 no_miembro(_, []).
-no_miembro(X, [Y|Ys]) :- X \= Y, no_miembro(X, Ys).
+no_miembro(X, [Y|Ys]) :- X \== Y, no_miembro(X, Ys).
 
-cadena_segura(A, B, Camino) :- cadena(A, B, Camino), no_miembro(A, Camino), no_miembro(B, Camino).
+% cadena_segura(+A, ?B, ?Camino)
+% Es verdadero si Camino es una cadena de prelaciones directa de A hasta B sin materias repetidas.
+cadena_segura(A, B, Camino) :-
+    cadena_segura_aux(A, B, [A], Camino).
 
+% cadena_segura_aux(+A, ?B, +Visitados, ?Camino)
+% Es verdadero si Camino es una cadena de prelaciones de A hasta B sin
+% repetir materias y sin pasar por ninguna materia incluida en Visitados.
+cadena_segura_aux(A, B, Visitados, [A, B]) :- prela(A, B), no_miembro(B, Visitados).
+cadena_segura_aux(A, B, Visitados, [A|Resto]) :- prela(A, C), no_miembro(C, Visitados), cadena_segura_aux(C, B, [C|Visitados], Resto).
