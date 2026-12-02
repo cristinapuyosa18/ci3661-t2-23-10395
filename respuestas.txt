@@ -45,7 +45,7 @@ descendente es infinita, así que nunca vuelve a ejecutar la cláusula base de n
 nivel, que era la que producía las respuestas. Cada nivel deja pendiente su cláusula
 base como punto de elección, por eso la pila crece sin parar.
 
-prelacion_total(ci3661, ma1111) sigue dando false de inmediato: en la cláusula recursiva
+prelacion_total(ci3661, ma1111) sigue dando false de inmediato, ya que en la cláusula recursiva
 prela(ci3661, C) falla, y la cláusula base también falla. Aquí el orden de las cláusulas
 no importa, porque no hay nada que recorrer.
 
@@ -57,22 +57,43 @@ llama a prelacion_total(C2, ci3661) con la misma forma. Ninguna llamada consume 
 volver a llamarse, así que el problema nunca se reduce.
 
 Aun así, Prolog logra responder true dos veces, que corresponden a los dos caminos
-válidos de ma1111 a ci3661 (por ci2613 y por ci3641). Las respuestas aparecen cuando la
-recursión se llega hasta cierta profundidad, el caso base del nivel más profundo
-produce un candidato y cada nivel que regresa lo verifica con su prela(A, C). Pero al
+válidos de ma1111 a ci3661 (por ci2613 y por ci3641). Pero al
 pedir una tercera respuesta, el backtracking sigue bajando por prelacion_total(_, ci3661)
 -> prelacion_total(_, ci3661) -> ..., una rama infinita que nunca llega a evaluar
-prela(ma1111, C), y se agota la pila. Es decir, el problema no depende del ciclo en los
-datos sino que viene del cambio realizado.
+prela(ma1111, C), y se agota la pila.
 
 Por la misma razón, prelacion_total(ci3661, ma1111) ahora desborda la pila en lugar de
 dar false. La primera llamada es prelacion_total(C, ma1111), en el que no interviene ci3661, 
 así que Prolog busca primero cualquier cadena que termine en ma1111 y cae en la rama infinita 
-prelacion_total(_, ma1111), sin haber comprobado jamás que ci3661 no prela a nada. 
-En la versión original, prela(A, C) iba primero por lo que usaba el dato de entrada, 
-dejando C instanciado y podaba la rama al instante.
+prelacion_total(_, ma1111), sin haber comprobado jamás que ci3661 no prela a nada 
+(no hay poda al instante)
 
 Como colofón, invertir las cláusulas solo cambia el orden de las respuestas cuando no hay
 ciclo, y con ciclo decide si se llega a ver alguna respuesta antes de perderse en la rama
 infinita. Invertir los objetivos rompe la terminación aun sin ciclo, porque la llamada
 recursiva ocurre sin haber consumido ningún hecho.
+
+Problema 2c):
+
+(c) aplazado(E): E tiene nota menor que 50 en alguna materia. En respuestas.txt: ¿cuántas veces
+responde aplazado(kyoko) si pides más respuestas con ;? ¿Por qué? ¿Es un error? (0.75 pts)
+
+Responde true dos veces. La segunda respuesta ya no deja alternativas pendientes, así que la
+búsqueda termina ahí. Esto ocurre porque en los hechos kyoko tiene dos materias con
+nota menor que 50 (ma1111 (nota 35) y ci3725 (nota 48)).
+
+La regla es aplazado(E) :- cursa(E, M), nota(E, M, N), N<50.
+Por lo que al evaluar aplazado(kyoko), Prolog busca primero un hecho cursa(kyoko, M) y unifica
+M=ma1111. Luego verifica nota(kyoko, ma1111, N), que da N=35, y comprueba que
+35<50. Con eso entrega el primer true.
+
+Al pedir otra con ;, Prolog hace backtracking. El punto de elección pendiente está en
+cursa(kyoko, M), que todavía tiene otra materia por ofrecer. Prueba M=ci3725, la
+nota es 48 y 48<50 también se cumple, así que entrega el segundo true. Después
+ya no quedan más materias de kyoko y se agotan las alternativas.
+
+No es un error lógico. El enunciado pide "E tiene nota menor que 50 en alguna materia". 
+Lo que ocurre es que se produce una demostración por cada materia
+raspada por el estudiante y no una por estudiante. Esa redundancia no cambia la verdad
+lógica de que E tenga una nota menor que 50 en alguna materia, solo cuántas veces se demuestra.
+
