@@ -38,7 +38,7 @@ cadena(A, B, Camino) :- prela(A, B), Camino = [A, B].
 cadena(A, B, Camino) :- prela(A, C), cadena(C, B, Resto), Camino = [A|Resto].
 
 % no_miembro(+X, +Lista)
-% Es verdadero si el átomo X no es idéntico a ningún elemento de la lista L.
+% Es verdadero si el átomo X no es idéntico a ningún elemento de la lista "Lista"
 no_miembro(_, []).
 no_miembro(X, [Y|Ys]) :- X \== Y, no_miembro(X, Ys).
 
