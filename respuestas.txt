@@ -1,0 +1,78 @@
+Problema 1c):
+
+(c) Supón que alguien agrega por error el hecho prela(ci4721, ma1111), que crea un ciclo. En
+respuestas.txt: (1.5 pts)
+
+♦ ¿Qué pasa con la consulta prelacion_total(ma1111, X) si se piden todas las respuestas con
+;? ¿Y con prelacion_total(ci3661, ma1111)? Explica por qué, en términos del árbol de
+búsqueda, no solo qué observas.
+
+Prolog entrega ma1112, ci2525, ci2526, ci2611, ci2527, ci3725, ci4721 y ma1111, y luego
+repite esa misma secuencia indefinidamente, sin terminar nunca.
+
+En términos del árbol de búsqueda, Prolog lo recorre en profundidad (DFS), de arriba
+hacia abajo y en el orden en que están escritas las cláusulas. Primero devuelve las prelaciones 
+directas de ma1111 (ma1112 y ci2525). Luego entra en la cláusula recursiva prela(ma1111, C), 
+prelacion_total(C, X) y desciende por la rama ci2525 -> ci2526 -> ci2527 -> ci3725 -> ci4721. 
+Al llegar a ci4721, el hecho prela(ci4721, ma1111) que añadimos, hace que la llamada recursiva 
+vuelva a invocar prelacion_total(ma1111, X). Lo que hace que se repitan las mismas llamadas 
+anteriores de forma sucesiva, de esta manera se forma una rama infinita.
+Prolog no recuerda qué materias ya visitó, así que cada vez que regresa a ma1111 repite exactamente 
+el mismo subárbol y la búsqueda nunca termina.
+
+Como consecuencia el ciclo no solo repite respuestas, también deja respuestas válidas sin
+dar. La búsqueda queda atrapada en la rama que pasa por ci2526 y nunca alcanza el
+subárbol de ci2611, de modo que ci2612, ci2613, ci3641 y ci3661 no aparecen jamás,
+aunque ma1111 sí prela a todas ellas.
+
+Por su parte, la consulta prelacion_total(ci3661, ma1111) termina de inmediato con false. 
+En el árbol de búsqueda, no existe ningún hecho de la forma prela(ci3661, _). 
+Por lo que al intentar la primera cláusula, prela(ci3661, ma1111) falla. 
+Al intentar la segunda, la llamada prela(ci3661, C) falla tambien antes de poder hacer la 
+llamada recursiva. El árbol tiene profundidad 1 y se termina sin alcanzar el ciclo, 
+porque Prolog solo explora lo que es alcanzable desde el punto de partida de la consulta.
+
+♦ ¿Cambia algo si inviertes el orden de las dos cláusulas de tu prelacion_total? ¿Y si inviertes
+el orden de los objetivos en la cláusula recursiva? Pruébalo y explícalo.
+
+Si invertimos el orden de las dos cláusulas, prelacion_total(ma1111, X) no da ni una sola 
+respuesta y termina con "Stack limit exceeded" tras millones de llamadas por la rama:
+ci2525 -> ci2526 -> ci2527 -> ci3725 -> ci4721 -> ma1111. 
+
+Con la regla recursiva primero, en cada nivel Prolog se mete a
+profundizar por el grafo antes de probar el caso base. Al entrar en el ciclo, la rama
+descendente es infinita, así que nunca vuelve a ejecutar la cláusula base de ningún
+nivel, que era la que producía las respuestas. Cada nivel deja pendiente su cláusula
+base como punto de elección, por eso la pila crece sin parar.
+
+prelacion_total(ci3661, ma1111) sigue dando false de inmediato: en la cláusula recursiva
+prela(ci3661, C) falla, y la cláusula base también falla. Aquí el orden de las cláusulas
+no importa, porque no hay nada que recorrer.
+
+En cambio, al invertir el orden de los objetivos de la cláusula recursiva, que queda
+prelacion_total(C, B), prela(A, C) (sin agregar el ciclo prela(ci4721, ma1111))
+En prelacion_total(ma1111, ci3661), el primer objetivo de la cláusula recursiva es 
+prelacion_total(C, ci3661), con C sin instanciar, que a su vez entra por su cláusula recursiva y 
+llama a prelacion_total(C2, ci3661) con la misma forma. Ninguna llamada consume un hecho antes de 
+volver a llamarse, así que el problema nunca se reduce.
+
+Aun así, Prolog logra responder true dos veces, que corresponden a los dos caminos
+válidos de ma1111 a ci3661 (por ci2613 y por ci3641). Las respuestas aparecen cuando la
+recursión se llega hasta cierta profundidad, el caso base del nivel más profundo
+produce un candidato y cada nivel que regresa lo verifica con su prela(A, C). Pero al
+pedir una tercera respuesta, el backtracking sigue bajando por prelacion_total(_, ci3661)
+-> prelacion_total(_, ci3661) -> ..., una rama infinita que nunca llega a evaluar
+prela(ma1111, C), y se agota la pila. Es decir, el problema no depende del ciclo en los
+datos sino que viene del cambio realizado.
+
+Por la misma razón, prelacion_total(ci3661, ma1111) ahora desborda la pila en lugar de
+dar false. La primera llamada es prelacion_total(C, ma1111), en el que no interviene ci3661, 
+así que Prolog busca primero cualquier cadena que termine en ma1111 y cae en la rama infinita 
+prelacion_total(_, ma1111), sin haber comprobado jamás que ci3661 no prela a nada. 
+En la versión original, prela(A, C) iba primero por lo que usaba el dato de entrada, 
+dejando C instanciado y podaba la rama al instante.
+
+Como colofón, invertir las cláusulas solo cambia el orden de las respuestas cuando no hay
+ciclo, y con ciclo decide si se llega a ver alguna respuesta antes de perderse en la rama
+infinita. Invertir los objetivos rompe la terminación aun sin ciclo, porque la llamada
+recursiva ocurre sin haber consumido ningún hecho.
