@@ -1,3 +1,52 @@
+% =====================================================================
+%  CI-3661 — Tarea 2 (Prolog) — Septiembre–Diciembre 2026
+%  respuestas.txt
+%  Nombre: Cristina Puyosa
+%  Carnet: 23-10395
+% =====================================================================
+
+DECLARACIÓN DE USO DE IA:
+
+Herramientas: Claude (Anthropic) y Gemini (Google).
+
+Con Claude:
+
+- Revisar mis archivos .pl contra el enunciado. Me señaló que faltaban comentarios de
+  modo en algunos predicados de prelaciones.pl y me sugirió el texto base de esos
+  comentarios (prelacion_total, cadena, no_miembro), que adapté.
+- Guiarme paso a paso para correr las pruebas y las consultas en SWI-Prolog desde
+  WSL, y para clonar y actualizar el repositorio con git.
+- Explicarme conceptos que no tenía claros: cómo recorre Prolog el árbol de búsqueda,
+  por qué el ciclo y el orden de cláusulas y objetivos afectan la terminación
+  (incluida la recursión por la izquierda), por qué \== no es una restricción
+  pendiente y por qué is y > exigen argumentos instanciados.
+- Revisar mis borradores de respuestas.txt. Yo escribí los borradores a partir de lo
+  que obtuve en mi terminal. La IA me corrigió imprecisiones (por ejemplo, un conteo de
+  respuestas) y me ayudó a pulir la redacción. Algunas frases de las versiones finales 
+  vienen de esa edición, en particular las conclusiones de 1(c) y 2(c), y los puntos 
+  (b) y (c) del párrafo final de 3(c).
+- Las ideas de sucesores (0, s(N)) y CLP(FD) del párrafo final de 3(c) las aprendí de
+  la IA ya que no las vimos en clase.
+- Ayudarme a redactar el README.md y esta declaración de uso de IA.
+
+Con Gemini:
+
+- Me explicó cómo instalar SWI-Prolog en WSL (Ubuntu) y usarlo con Visual Studio Code,
+  y los comandos básicos: swipl archivo.pl, make., ; para pedir más respuestas, trace.,
+  notrace. y halt.
+- Me explicó cómo se escriben los programas en Prolog: la aridad (nombre/N), los
+  predicados auxiliares con acumuladores, las variables de salida, la variable anónima
+  _ para evitar advertencias, y los comentarios de modo (+, - y ?).
+- Me explicó cómo funciona Prolog por dentro: la diferencia entre = y ==, cómo explora
+  el árbol de búsqueda, como hace el backtracking, por qué el orden de las cláusulas y de
+  los objetivos puede hacer que una consulta no termine, cómo un ciclo en los hechos
+  crea ramas infinitas, y por qué is, < y > dan error si los argumentos no tienen valor.
+- Me ayudó a depurar mi código. En no_miembro/2 yo había usado \=, pero el enunciado
+  pedía \==. Gemini me corrigió. No conocía la diferencia, así que
+  investigué más con gemini y cambié el código.
+
+RESPUESTAS:
+
 Problema 1c):
 
 (c) Supón que alguien agrega por error el hecho prela(ci4721, ma1111), que crea un ciclo. En
@@ -210,7 +259,8 @@ La cláusula 1 no unifica porque L no es []. Al entrar en la cláusula
 recursiva expandir([X-N|Ys], L) con C libre, N no tiene valor, y N > 0 exige un
 número por lo que lanza un error de instanciación.
 
-- expandir (-,-)
+- expandir (-,-):
+
 expandir(C, L).
 C = L, L = [] ; ERROR: Arguments are not sufficiently instantiated.
 la primera cláusula unifica ambos argumentos libres con []. Al pedir
