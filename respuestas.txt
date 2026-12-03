@@ -97,3 +97,31 @@ Lo que ocurre es que se produce una demostración por cada materia
 raspada por el estudiante y no una por estudiante. Esa redundancia no cambia la verdad
 lógica de que E tenga una nota menor que 50 en alguna materia, solo cuántas veces se demuestra.
 
+Problema 2e):
+
+La consulta companeros(madoka, homura) responde true dos veces. Esto ocurre
+porque madoka y homura coinciden en dos materias distintas dentro de los hechos
+cursa/2 (ci2613 y ci3661).
+
+En la regla companeros(E1, E2) :- cursa(E1, M), cursa(E2, M), E1 \== E2, 
+Prolog encuentra una primera demostración con M = ci2613 y, al hacer backtracking con ;, 
+una segunda demostración independiente con M = ci3661. 
+
+Si E1 \== E2 va al principio de la regla, companeros(madoka, homura) no cambia nada. Sigue
+respondiendo true dos veces, porque ambos átomos ya son conocidos desde el inicio y la
+comparación funciona igual en cualquier orden.
+
+Con variables libres (companeros(X, Y)) el comportamiento cambia. Ya que
+con E1 \== E2 al final en ninguna X y Y son el mismo estudiante. Aunque hay parejas repetidas, 
+como madoka-homura y madoka-sayaka, porque esos estudiantes comparten más de una materia.
+En cambio, con E1 \== E2 al principio obtuve las mismas 20 más 11 respuestas
+inválidas en las que un estudiante queda emparejado consigo mismo, por ejemplo
+X = Y, Y = madoka. Esto viola lo pedido en el enunciado (estudiantes distintos).
+
+Cuando E1 \== E2 va al principio y se consulta companeros(X, Y), E1 y E2 son dos
+variables libres distintas entre sí, así que E1 \== E2 es verdadero de inmediato y no
+instancia nada. Después, cursa(E1, M) y cursa(E2, M) pueden unificar ambas variables
+con el mismo estudiante (por ejemplo, madoka con ma1111) sin que la desigualdad se
+vuelva a comprobar. En cambio, con E1 \== E2 al final, cursa/2 ya instanció E1 y E2
+con átomos concretos, y \== filtra correctamente los casos en que ambos son el mismo 
+estudiante. 
