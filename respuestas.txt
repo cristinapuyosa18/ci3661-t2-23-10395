@@ -99,6 +99,11 @@ lógica de que E tenga una nota menor que 50 en alguna materia, solo cuántas ve
 
 Problema 2e):
 
+(e) companeros(E1, E2): E1 y E2 son estudiantes distintos que cursan o cursaron una misma materia.
+En respuestas.txt: ¿por qué companeros(madoka, homura) tiene éxito más de una vez? ¿Qué
+pasa si la condición E1 \== E2 va al principio de la regla en vez de al final? Prueba la consulta
+companeros(X, Y) con ambas versiones y explica la diferencia. (1.25 pts)
+
 La consulta companeros(madoka, homura) responde true dos veces. Esto ocurre
 porque madoka y homura coinciden en dos materias distintas dentro de los hechos
 cursa/2 (ci2613 y ci3661).
@@ -125,3 +130,105 @@ con el mismo estudiante (por ejemplo, madoka con ma1111) sin que la desigualdad 
 vuelva a comprobar. En cambio, con E1 \== E2 al final, cursa/2 ya instanció E1 y E2
 con átomos concretos, y \== filtra correctamente los casos en que ambos son el mismo 
 estudiante. 
+
+
+Problema 3c):
+
+(c) Tabla de modos, con tu carnet. Sea D la lista de los siete dígitos de tu carnet, en orden (para
+19-10437, D = [1,9,1,0,4,3,7]). En respuestas.txt, para cada uno de tus dos predicados y
+cada uno de los cuatro modos (+,+), (+,-), (-,+), (-,-), escribe la consulta exacta que hiciste (usa
+D y la compresión de D donde haga falta), lo que respondió SWI-Prolog (primeras respuestas,
+false, error o “no termina”) y una explicación de una o dos líneas de por qué, en términos de
+tu código. Termina con un párrafo: ¿se puede escribir un solo predicado que funcione bien en los
+modos (+,-) y (-,+)? ¿Qué habría que cambiar en el tuyo? (2.5 pts)
+
+Carnet: 23-10395
+D  = [2, 3, 1, 0, 3, 9, 5]
+CD = [2-1, 3-1, 1-1, 0-1, 3-1, 9-1, 5-1]
+
+
+- comprimir (+,+):
+
+comprimir([2,3,1,0,3,9,5], [2-1,3-1,1-1,0-1,3-1,9-1,5-1]).
+=> true ; false.
+
+Con ambos argumentos instanciados, cada par X-N generado unifica exactamente con la lista dada. 
+La respuesta es única, por lo que luego de ; retorna false. 
+
+- comprimir (+,-):
+
+comprimir([2,3,1,0,3,9,5], C).
+=> C = [2-1, 3-1, 1-1, 0-1, 3-1, 9-1, 5-1] ; false.
+
+con D instanciada, count/4 agrupa cada corrida consecutiva y
+construye la única C posible. El false, es análogo al caso anterior 
+
+- comprimir (-,+):
+
+comprimir(L, [2-1,3-1,1-1,0-1,3-1,9-1,5-1]).
+=> no imprime nada y no termina (tuve que interrumpir con Ctrl+C)
+Con L libre, count(2, [2|Xs], 1, Rest) llama a count(2, Xs, N1, Rest)
+con Xs sin instanciar. Con Xs = [] count tiene éxito, pero luego
+comprimir([], [3-1,...]) falla. Después Prolog entra en la cláusula 2 de count/4
+y baja por una rama infinita: el N = 1 ya conocido no la poda, porque
+N is N1 + 1 se evalúa después de la llamada recursiva. La cláusula 3, la que cierra
+la corrida, queda detrás de esa recursión y nunca se alcanza.
+
+- comprimir (-,-):
+
+comprimir(L, C).
+=> L = C, C = [] ; L = [_A], C = [_A-1] ; L = [_A,_A], C = [_A-2] ; ... (respuestas infinitas)
+
+La primera cláusula de comprimir/2 da []. Luego la cláusula 2 de
+count/4 se desenrolla indefinidamente y produce corridas de un solo elemento
+repetido (_A) de longitud 1, 2, 3, ... Nunca llega a la cláusula 3, que cerraría
+la corrida y permitiría abrir otra con un elemento distinto.
+
+- expandir (+,+):
+
+expandir([2-1,3-1,1-1,0-1,3-1,9-1,5-1], [2,3,1,0,3,9,5]).
+=> true ; false.
+
+Cada par X-N tiene N instanciado y positivo, así que expand/3
+construye las sublistas, append/3 las concatena y el resultado coincide con D. 
+La respuesta es única, por lo que luego de ; retorna false. 
+
+- expandir (+,-):
+
+expandir([2-1,3-1,1-1,0-1,3-1,9-1,5-1], L).
+=> L = [2, 3, 1, 0, 3, 9, 5] ; false.
+
+Con CD instanciada, N > 0 y N1 is N-1 se evalúan sobre enteros
+concretos y construyen L. El false posterior es análogo al caso anterior.
+
+- expandir (-,+):
+
+expandir(C, [2,3,1,0,3,9,5]).
+ERROR: Arguments are not sufficiently instantiated (en N > 0).
+
+La cláusula 1 no unifica porque L no es []. Al entrar en la cláusula
+recursiva expandir([X-N|Ys], L) con C libre, N no tiene valor, y N > 0 exige un
+número por lo que lanza un error de instanciación.
+
+- expandir (-,-)
+expandir(C, L).
+C = L, L = [] ; ERROR: Arguments are not sufficiently instantiated.
+la primera cláusula unifica ambos argumentos libres con []. Al pedir
+una segunda solución entra en la cláusula recursiva con N sin valor y N > 0 lanza
+el mismo error de instanciación.
+
+¿Se puede escribir un solo predicado que funcione bien en (+,-) y (-,+)?
+
+Sí se puede, pero se tendrían que realizar ciertos cambios
+
+En expandir, el error de (-,+) viene de que N > 0 y N1 is N - 1 exigen que N ya
+sea un número antes de construir la lista. Habría que guiar la recursión por la
+estructura que sí esté dada, así cuando C es libre, consumir L elemento a elemento y
+construir la cantidad. Esto exige otra representación del número (sucesores 0, s(N))
+o aritmética relacional (CLP(FD)), en lugar de is y >.
+
+En comprimir, el bucle de (-,+) ocurre porque count/4 recurre sobre una cola
+libre y compara N con N is N1 + 1 solo al volver de la recursión, así que el N
+conocido del par X-N nunca guía la construcción. Habría que usar ese N para decidir
+cuántos elementos consumir o generar, restando mientras avanza o llevando un
+acumulador, de modo que la cláusula que cierra la corrida sí se alcance.
