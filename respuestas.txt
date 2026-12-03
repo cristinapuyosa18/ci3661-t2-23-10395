@@ -44,6 +44,7 @@ Con Gemini:
 - Me ayudó a depurar mi código. En no_miembro/2 yo había usado \=, pero el enunciado
   pedía \==. Gemini me corrigió. No conocía la diferencia, así que
   investigué más con gemini y cambié el código.
+- Me ayudó a redactar los comentarios que explican qué hace el código.
 
 RESPUESTAS:
 
